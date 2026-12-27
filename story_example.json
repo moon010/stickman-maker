@@ -1,0 +1,10 @@
+{
+ "title": "سامي والصبر",
+ "hashtags": "#قصص #قصص_أطفال #shorts",
+ "scenes": [
+  {"text": "في يوم مشمس، خرج سامي يزرع بذرة صغيرة.", "background": "park", "action": "walk", "mood": "happy"},
+  {"text": "انتظر يوماً ويومين، ولم تظهر الشجرة!", "background": "home", "action": "sit", "mood": "sad"},
+  {"text": "قالت له أمه: كل شيء جميل يحتاج إلى وقت.", "background": "home", "action": "wave", "mood": "happy"},
+  {"text": "وبعد أيام، رأى أول ورقة خضراء فقفز من الفرح.", "background": "park", "action": "jump", "mood": "happy"}
+ ]
+}

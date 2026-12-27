@@ -1,0 +1,6 @@
+pillow
+imageio-ffmpeg
+edge-tts
+arabic-reshaper
+python-bidi
+requests
