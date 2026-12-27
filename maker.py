@@ -4,7 +4,7 @@
   python maker.py --story my.json          -> builds your own story
   add --silent to test without voice (no internet needed)
 """
-import argparse, asyncio, json, math, os, re, subprocess, tempfile
+import argparse, asyncio, json, math, os, re, subprocess, tempfile, time
 from pathlib import Path
 
 import imageio_ffmpeg, requests
@@ -56,13 +56,27 @@ def write_story(topic):
               "من 6 إلى 8 مشاهد، كل مشهد جملة واحدة قصيرة. أعد JSON فقط بالمفاتيح: "
               "title, hashtags (نص), scenes (قائمة، لكل عنصر: text, "
               f"background من {list(BACKGROUNDS)}, action من {ACTIONS}, mood: happy أو sad).")
-    r = requests.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
-        headers={"x-goog-api-key": key}, timeout=120,
-        json={"contents": [{"parts": [{"text": prompt}]}],
-              "generationConfig": {"responseMimeType": "application/json"}})
-    if not r.ok:
-        raise SystemExit(f"Gemini error {r.status_code}: {r.text[:500]}")
+    models = [MODEL, "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+    r = None
+    for attempt, model in enumerate(models * 2):
+        try:
+            r = requests.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                headers={"x-goog-api-key": key}, timeout=120,
+                json={"contents": [{"parts": [{"text": prompt}]}],
+                      "generationConfig": {"responseMimeType": "application/json"}})
+        except requests.RequestException as e:
+            print(f"{model}: {type(e).__name__}, trying next")
+            continue
+        if r.ok:
+            break
+        if r.status_code not in (404, 429, 500, 502, 503, 504):
+            break
+        print(f"{model}: error {r.status_code}, trying next")
+        time.sleep(5 * (attempt + 1))
+    if r is None or not r.ok:
+        raise SystemExit(f"Gemini failed: {r.status_code if r is not None else 'no response'} "
+                         f"{r.text[:500] if r is not None else ''}")
     story = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
     Path("output").mkdir(exist_ok=True)
     Path("output/last_story.json").write_text(json.dumps(story, ensure_ascii=False, indent=1), encoding="utf-8")
